@@ -1,0 +1,16 @@
+## Interface: 120001
+## Version: 1.0.0
+## Title: Auto Brightness
+## Notes: Apply different brightness settings to some zones/instances while keeping the rest of the game normal looking.|n|n/autobrightness /autob
+## Author: Thovald
+## SavedVariables: AutoBrightnessDB
+## IconTexture: Interface\AddOns\AutoBrightness\Media\Icon.tga
+## X-Curse-Project-ID:
+## X-Wago-ID:
+## OptionalDeps: LibStub, CallbackHandler-1.0, Ace3
+
+embeds.xml
+Locales/Locales.xml
+
+Core.lua
+Options.lua
