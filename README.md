@@ -7,7 +7,6 @@ Useful to brighten or darken some dungeons while keeping the rest of the game no
 - /autob
 - /autobrightness
 
-<br>
 Assign new brightness settings for a zone in the options.<br>
 The AddOn will track and reapply your default values automatically.<br>
 Restores your default settings when logging out.<br>
