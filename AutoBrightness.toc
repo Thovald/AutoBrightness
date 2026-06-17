@@ -1,5 +1,5 @@
-## Interface: 120005
-## Version: 1.0.1
+## Interface: 120007
+## Version: 1.0.2
 ## Title: Auto Brightness
 ## Notes: Apply different brightness settings to some zones/instances while keeping the rest of the game normal looking.|n|n/autobrightness /autob
 ## Author: Thovald
