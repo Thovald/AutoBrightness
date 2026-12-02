@@ -46,6 +46,7 @@ Main.frame:RegisterEvent("CVAR_UPDATE")
 
 function Priv:OnProfileChanged()
     Priv.db = Priv.AceDB.profile
+    Config.AddDefaultEntries()
     Config.SetSelectedEntry(true)
     if not Priv.db.autoDefault then
         Main.SnapshotDefaults()
@@ -55,7 +56,6 @@ end
 
 function Priv:OnNewProfileCreated()
     Priv.db = Priv.AceDB.profile
-    Config.AddDefaultEntries()
     Priv:OnProfileChanged()
 end
 
@@ -191,9 +191,7 @@ local function InitDB()
     Priv.AceDB.RegisterCallback(Priv, "OnProfileCopied", "OnProfileChanged")
     Priv.AceDB.RegisterCallback(Priv, "OnProfileReset", "OnNewProfileCreated")
 
-    if not Priv.db.defaultEntriesAdded then
-        Config.AddDefaultEntries()
-    end
+    Config.AddDefaultEntries()
 
     Config.RegisterOptions()
 end

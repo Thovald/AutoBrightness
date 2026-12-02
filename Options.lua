@@ -30,21 +30,39 @@ local DEFAULT_ENTRY_SETTINGS = {
 
 local DEFAULT_ENTRIES = {
     {
+        defaultEntryId = "waycrest_manor",
         name = "Waycrest Manor",
         zoneId = "279",
     },
     {
+        defaultEntryId = "darkheart_thicket",
         name = "Darkheart Thicket",
         zoneId = "733",
     },
     {
+        defaultEntryId = "black_rook_hold",
         name = "Black Rook Hold",
         zoneId = "245",
     },
     {
+        defaultEntryId = "neltharus",
         name = "Neltharus",
         zoneId = "431",
     },
+    {
+        defaultEntryId = "sanguine_depths",
+        name = "Sanguine Depths",
+        zoneId = "412",
+    },
+
+}
+
+-- Defaults present before entries had stable IDs; missing ones were already deleted.
+local LEGACY_DEFAULT_ENTRIES = {
+    waycrest_manor = { name = "Waycrest Manor", zoneId = "279" },
+    darkheart_thicket = { name = "Darkheart Thicket", zoneId = "733" },
+    black_rook_hold = { name = "Black Rook Hold", zoneId = "245" },
+    neltharus = { name = "Neltharus", zoneId = "431" },
 }
 
 function Config.GetDefaultProfile()
@@ -52,6 +70,8 @@ function Config.GetDefaultProfile()
         useAutoDefault = true,
         autoDefault = nil, -- read from current game settings
         defaultEntriesAdded = false,
+        defaultEntriesMigrationVersion = 0,
+        removedDefaultEntries = {},
         lastState = nil, -- "default" or "custom" on zone updates
         default = {
             gamma = 1,
@@ -64,17 +84,50 @@ function Config.GetDefaultProfile()
     return defaultProfile
 end
 
+local function FindDefaultEntry(info, matchName)
+    for _, entry in ipairs(Priv.db.custom) do
+        if entry.defaultEntryId == info.defaultEntryId
+            or entry.zoneId == info.zoneId
+            or (matchName and entry.name == info.name) then
+            return entry
+        end
+    end
+end
+
 function Config.AddDefaultEntries()
-    for _, info in ipairs(DEFAULT_ENTRIES) do
-        local newEntry = CopyTable(info)
-        for setting, value in pairs(DEFAULT_ENTRY_SETTINGS) do
-            if newEntry[setting] == nil then
-                newEntry[setting] = value
+    Priv.db.removedDefaultEntries = Priv.db.removedDefaultEntries or {}
+
+    if Priv.db.defaultEntriesAdded and (Priv.db.defaultEntriesMigrationVersion or 0) < 1 then
+        for id, info in pairs(LEGACY_DEFAULT_ENTRIES) do
+            if not FindDefaultEntry({ defaultEntryId = id, name = info.name, zoneId = info.zoneId }, true) then
+                Priv.db.removedDefaultEntries[id] = true
             end
         end
-        tinsert(Priv.db.custom, newEntry)
+        Priv.db.defaultEntriesMigrationVersion = 1
     end
+
+    for _, info in ipairs(DEFAULT_ENTRIES) do
+        local entry = FindDefaultEntry(info)
+        if entry then
+            entry.defaultEntryId = info.defaultEntryId
+        elseif not Priv.db.removedDefaultEntries[info.defaultEntryId] then
+            local newEntry = CopyTable(info)
+            for setting, value in pairs(DEFAULT_ENTRY_SETTINGS) do
+                if newEntry[setting] == nil then
+                    newEntry[setting] = value
+                end
+            end
+            tinsert(Priv.db.custom, newEntry)
+        end
+    end
+
     Priv.db.defaultEntriesAdded = true
+end
+
+function Config.MarkDefaultEntryRemoved(entry)
+    if entry.defaultEntryId then
+        Priv.db.removedDefaultEntries[entry.defaultEntryId] = true
+    end
 end
 
 function Config.SetSelectedEntry(profileChanged)
@@ -128,8 +181,9 @@ end
 
 local function DeleteSelectedEntry()
     if selectedEntry and Priv.db.custom[selectedEntry] then
+        Config.MarkDefaultEntryRemoved(Priv.db.custom[selectedEntry])
         table.remove(Priv.db.custom, selectedEntry)
-            Config.SetSelectedEntry()
+        Config.SetSelectedEntry()
         RefreshUI()
         Main.UpdateState()
     end
@@ -146,7 +200,7 @@ local GetterCustom = function(key, default)
         end
     else
         return function(_, value)
-            return Priv.db.custom[selectedEntry][key]
+            return Priv.db.custom[selectedEntry] and Priv.db.custom[selectedEntry][key]
         end
     end
 end
